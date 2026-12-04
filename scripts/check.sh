@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Syntax-check (and shellcheck, if installed) every bash script in this repo.
+# Syntax-check and shellcheck every bash script in this repo.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -54,7 +54,8 @@ if command -v shellcheck >/dev/null 2>&1; then
     fail=1
   fi
 else
-  echo "==> shellcheck not installed (skip)"
+  echo "shellcheck is not installed; install it with: brew install shellcheck" >&2
+  fail=1
 fi
 
 if [ "$fail" -ne 0 ]; then

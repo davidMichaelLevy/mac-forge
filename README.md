@@ -125,7 +125,7 @@ scripts/check.sh      bash -n + shellcheck
 ./scripts/check.sh
 ```
 
-That syntax-checks every bash script and runs [shellcheck](https://www.shellcheck.net/) when it is installed. The bootstrap itself still refuses to apply changes off macOS unless you pass `--skip-os-check` (useful with `--dry-run`).
+That syntax-checks every bash script and runs [shellcheck](https://www.shellcheck.net/), and fails if shellcheck is not installed (`brew install shellcheck`). The bootstrap itself still refuses to apply changes off macOS unless you pass `--skip-os-check` (useful with `--dry-run`).
 
 ## After the first boot
 
