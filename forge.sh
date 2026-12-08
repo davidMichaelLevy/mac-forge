@@ -39,6 +39,7 @@ Modules (all of them, in order, if you omit the list):
   prereqs     Xcode Command Line Tools, Rosetta
   homebrew    Install Homebrew, then schedule brew upgrade (LaunchAgent)
   packages    Brewfile formulae, casks, and exclusive sets (Docker or OrbStack)
+  docker      Docker Desktop settings (auto-updates, /var/run/docker.sock)
   chrome      Google Chrome sign-in and sync for your Google account
   firefox     Firefox Account sign-in and Sync
   python      Install CPython with pyenv (global plus extra versions)
