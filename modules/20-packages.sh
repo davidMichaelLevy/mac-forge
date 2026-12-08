@@ -33,6 +33,84 @@ log_info "Installing from $BREWFILE"
 run_brew bundle $BUNDLE_ARGS
 log_success "Brewfile applied"
 
+cask_is_installed() {
+  run_user env PATH="$PATH" brew list --cask "$1" >/dev/null 2>&1
+}
+
+# "token<TAB>App.app" for each app a cask installs. Args go to `brew info`
+# (cask tokens, or --installed). Homebrew may give the app's path inside the
+# download (AeroSpace-v1/AeroSpace.app) or a target name; both become the
+# name the app has in /Applications.
+cask_apps() {
+  run_user_capture env PATH="$PATH" brew info --cask --json=v2 "$@" 2>/dev/null \
+    | osascript -l JavaScript -e '
+function run() {
+  const data = $.NSFileHandle.fileHandleWithStandardInput.readDataToEndOfFile;
+  const text = $.NSString.alloc.initWithDataEncoding(data, $.NSUTF8StringEncoding).js;
+  const out = [];
+  for (const c of JSON.parse(text).casks || []) {
+    for (const a of c.artifacts || []) {
+      if (!a || !Array.isArray(a.app)) continue;
+      let name = a.app[0];
+      const opts = a.app[1];
+      if (opts && typeof opts === "object" && opts.target) name = opts.target;
+      if (typeof name === "string") out.push(c.token + "\t" + name.split("/").pop());
+    }
+  }
+  return out.join("\n");
+}' 2>/dev/null
+}
+
+app_is_on_disk() {
+  local home
+  home="$(eval printf '%s' "~$(macos_bootstrap_login_user)")"
+  [ -d "/Applications/$1" ] || [ -d "$home/Applications/$1" ]
+}
+
+# Homebrew can still list a cask whose app was deleted (e.g. by a failed
+# in-app update). True if any app the cask installs is missing from disk.
+cask_app_missing() {
+  local token app
+  while IFS=$'\t' read -r token app; do
+    [ -n "$app" ] || continue
+    app_is_on_disk "$app" || return 0
+  done < <(cask_apps "$1")
+  return 1
+}
+
+# Reinstall every installed cask whose app is gone. brew bundle trusts
+# Homebrew's record and would not notice.
+reinstall_casks_with_missing_apps() {
+  local token app missing=() t seen
+  if is_dry_run; then
+    log_dim "[dry-run] reinstall installed casks whose app is missing"
+    return 0
+  fi
+  while IFS=$'\t' read -r token app; do
+    [ -n "$app" ] || continue
+    app_is_on_disk "$app" && continue
+    seen=0
+    for t in "${missing[@]+"${missing[@]}"}"; do
+      [ "$t" = "$token" ] && seen=1
+    done
+    [ "$seen" -eq 1 ] || missing+=("$token")
+  done < <(cask_apps --installed)
+
+  if [ "${#missing[@]}" -eq 0 ]; then
+    log_success "Every installed cask's app is present"
+    return 0
+  fi
+  for token in "${missing[@]}"; do
+    log_warn "$token is recorded by Homebrew but its app is missing; reinstalling"
+    run_brew reinstall --cask "$token"
+    log_success "Reinstalled $token"
+  done
+}
+
+if is_truthy "${INSTALL_CASKS:-true}"; then
+  reinstall_casks_with_missing_apps
+fi
+
 # Exclusive cask sets: keep one member, uninstall the rest if present.
 exclusive_choice_for_set() {
   local spec="$1" member chosen
@@ -55,10 +133,6 @@ exclusive_choice_for_set() {
   printf '%s' "${spec%%|*}"
 }
 
-cask_is_installed() {
-  run_user env PATH="$PATH" brew list --cask "$1" >/dev/null 2>&1
-}
-
 uninstall_exclusive_cask() {
   local token="$1"
   if is_dry_run; then
@@ -69,22 +143,6 @@ uninstall_exclusive_cask() {
     run_brew uninstall --cask "$token"
     log_success "Uninstalled $token"
   fi
-}
-
-# The .app a cask installs (e.g. Docker.app), or nothing if it has none.
-cask_app_name() {
-  run_user_capture env PATH="$PATH" brew info --cask --json=v2 "$1" 2>/dev/null \
-    | tr -d '\n' | grep -o '"app": *\[ *"[^"]*"' | head -n 1 | sed 's/.*\[ *"//; s/"$//'
-}
-
-# Homebrew can still list a cask whose app was deleted (e.g. by a failed
-# in-app update). True if the cask's app is missing from disk.
-cask_app_missing() {
-  local app home
-  app="$(cask_app_name "$1")"
-  [ -n "$app" ] || return 1
-  home="$(eval printf '%s' "~$(macos_bootstrap_login_user)")"
-  [ ! -d "/Applications/$app" ] && [ ! -d "$home/Applications/$app" ]
 }
 
 install_exclusive_cask() {
