@@ -57,6 +57,15 @@ EXCLUSIVE_CASK_CHOICES=(
   docker-desktop
 )
 
+# --- docker (used when MODULE_DOCKER_ENABLED=true) ------------------------
+
+# Docker Desktop settings, applied when docker-desktop is installed.
+# Empty = leave the setting as it is.
+# false = Docker Desktop does not update itself; brew upgrade does.
+DOCKER_DESKTOP_AUTO_UPDATES=false
+# true = create /var/run/docker.sock for tools that ignore Docker contexts.
+DOCKER_DESKTOP_DEFAULT_SOCKET=true
+
 # --- macos defaults (used when MODULE_MACOS_ENABLED=true) -----------------
 
 # true = 24-hour, false = 12-hour, empty = leave the current clock.
