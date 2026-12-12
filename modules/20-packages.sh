@@ -193,40 +193,7 @@ apply_exclusive_cask_sets() {
   done
 }
 
-# Docker Desktop's own updater replaces Docker.app behind Homebrew's back;
-# a failed update leaves the app deleted. Let Homebrew own updates instead.
-disable_docker_desktop_auto_update() {
-  local home settings
-  home="$(eval printf '%s' "~$(macos_bootstrap_login_user)")"
-  settings="$home/Library/Group Containers/group.com.docker/settings-store.json"
-
-  if is_dry_run; then
-    log_dim "[dry-run] set AutoDownloadUpdates=false in $settings"
-    return 0
-  fi
-  if ! cask_is_installed docker-desktop; then
-    return 0
-  fi
-  if pgrep -xq "Docker Desktop" || pgrep -xq Docker; then
-    log_warn "Docker Desktop is running; quit it and re-run to turn off its auto-updates"
-    return 0
-  fi
-  if [ ! -f "$settings" ]; then
-    run_user mkdir -p "$(dirname "$settings")"
-    run_user sh -c 'printf "{}\n" > "$1"' sh "$settings"
-  fi
-  if [ "$(plutil -extract AutoDownloadUpdates raw -o - "$settings" 2>/dev/null)" = "false" ]; then
-    log_success "Docker Desktop auto-updates already off"
-    return 0
-  fi
-  run_user plutil -replace AutoDownloadUpdates -bool false "$settings"
-  log_success "Docker Desktop auto-updates off (update with brew upgrade --cask docker-desktop)"
-}
-
 apply_exclusive_cask_sets
-if is_truthy "${INSTALL_CASKS:-true}"; then
-  disable_docker_desktop_auto_update
-fi
 
 # Uncommented `kind "token"` lines only (not `# cask "token"`).
 # kind is ignored: brew, cask, mas, tap, or anything else. A tap path matches

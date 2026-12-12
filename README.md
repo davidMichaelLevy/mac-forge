@@ -10,7 +10,8 @@ The scripts are **idempotent**. You can re-run them after you change the Brewfil
 | --- | --- |
 | `prereqs` | Xcode Command Line Tools, Rosetta 2 on Apple Silicon |
 | `homebrew` | Installs Homebrew if missing, then `brew update`; schedules `brew upgrade` via `domt4/autoupdate` (not during the forge run). Scheduled cask upgrades need App Management for Homebrew's `ruby`; forge opens that pane and logs a task until it is allowed. |
-| `packages` | Installs everything in `config/Brewfile`, then exclusive cask sets (Docker Desktop or OrbStack) |
+| `packages` | Installs everything in `config/Brewfile`, then exclusive cask sets (Docker Desktop or OrbStack). Reinstalls any cask Homebrew lists whose app is missing from `/Applications`. |
+| `docker` | Docker Desktop settings, if it is installed: turns off its own updater so Homebrew owns updates (`DOCKER_DESKTOP_AUTO_UPDATES`), and enables `/var/run/docker.sock` for tools that ignore Docker contexts (`DOCKER_DESKTOP_DEFAULT_SOCKET`). Quit Docker Desktop first; it rewrites its settings on quit. |
 | `chrome` | Enable Chrome Google sign-in and sync, limited to `CHROME_GOOGLE_ACCOUNT` (empty = `USER_EMAIL`) |
 | `firefox` | Enable Firefox Sync for `FIREFOX_SYNC_ACCOUNT` (empty = `USER_EMAIL`) |
 | `python` | Installs CPython with pyenv (global + extra 3.x versions), upgrades pip |
