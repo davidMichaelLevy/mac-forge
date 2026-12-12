@@ -25,6 +25,13 @@ style = "bold purple"
 [git_status]
 style = "red"
 
+# Exit code of the last command when it failed (the ❯ also turns red).
+[status]
+disabled = false
+symbol = "✗ "
+format = "[$symbol$status]($style) "
+style = "red"
+
 [cmd_duration]
 min_time = 2000
 format = "[$duration]($style) "
