@@ -96,13 +96,13 @@ if [ -z "$notifier" ]; then
   exit 1
 fi
 
-# Clicking opens the upgrade app (TopOff); with it missing, the click opens
-# nothing more than the notification itself.
+# Clicking launches the upgrade app (TopOff) if needed. -activate would only
+# bring forward an app that is already running.
 "$notifier" \
   -title "$title" \
   -message "$names" \
   -group "$NOTIFY_GROUP" \
-  -activate "$APP_ID" \
+  -execute "/usr/bin/open -b $APP_ID" \
   >/dev/null 2>&1
 rc=$?
 if [ "$rc" -ne 0 ]; then
