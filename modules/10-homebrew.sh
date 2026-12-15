@@ -187,4 +187,128 @@ apply_homebrew_autoupdate() {
   homebrew_autoupdate_app_management
 }
 
+# Scheduled check that only notifies (libexec/brew-update-check). Upgrades
+# happen when you choose, in TopOff or a terminal, so sudo can ask for a
+# password and App Management is checked against that app, not a background job.
+BREW_UPDATE_CHECK_LABEL="mac-forge.brew-update-check"
+
+brew_update_check_plist() {
+  local script="$1" hour="$2" minute="$3" greedy="$4" log="$5"
+  cat <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>$BREW_UPDATE_CHECK_LABEL</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>$script</string>
+  </array>
+  <key>EnvironmentVariables</key>
+  <dict>
+    <key>BREW_UPDATE_CHECK_GREEDY</key>
+    <string>$greedy</string>
+  </dict>
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key>
+    <integer>$hour</integer>
+    <key>Minute</key>
+    <integer>$minute</integer>
+  </dict>
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>$log</string>
+  <key>StandardErrorPath</key>
+  <string>$log</string>
+</dict>
+</plist>
+EOF
+}
+
+apply_brew_update_check() {
+  local want time hour minute greedy user uid home dir script agents plist log tmp changed=0
+  want="${HOMEBREW_UPDATE_CHECK:-}"
+  time="${HOMEBREW_UPDATE_CHECK_TIME:-22:00}"
+  greedy=false
+  is_truthy "${HOMEBREW_UPDATE_CHECK_GREEDY:-false}" && greedy=true
+
+  user="$(macos_bootstrap_login_user)"
+  uid="$(id -u "$user")"
+  home="$(eval printf '%s' "~$user")"
+  dir="$home/Library/Application Support/mac-forge"
+  script="$dir/brew-update-check"
+  agents="$home/Library/LaunchAgents"
+  plist="$agents/$BREW_UPDATE_CHECK_LABEL.plist"
+  log="$home/Library/Logs/mac-forge/brew-update-check.out"
+
+  if [ -z "$want" ]; then
+    log_info "Homebrew update check: leave current"
+    return 0
+  fi
+  if ! is_truthy "$want" && ! is_falsy "$want"; then
+    log_warn "HOMEBREW_UPDATE_CHECK=$want (use true, false, or empty)"
+    return 0
+  fi
+
+  if is_falsy "$want"; then
+    if is_dry_run; then
+      log_dim "[dry-run] remove $plist"
+      return 0
+    fi
+    if [ -f "$plist" ]; then
+      run_user launchctl bootout "gui/$uid/$BREW_UPDATE_CHECK_LABEL" >/dev/null 2>&1 || true
+      run_user rm -f "$plist" "$script"
+      log_success "Homebrew update check removed"
+    else
+      log_info "Homebrew update check already off"
+    fi
+    return 0
+  fi
+
+  if ! [[ "$time" =~ ^([01]?[0-9]|2[0-3]):([0-5][0-9])$ ]]; then
+    log_warn "HOMEBREW_UPDATE_CHECK_TIME=$time (use 24-hour HH:MM)"
+    return 0
+  fi
+  hour=$((10#${BASH_REMATCH[1]}))
+  minute=$((10#${BASH_REMATCH[2]}))
+
+  if is_dry_run; then
+    log_dim "[dry-run] install $script and $plist (daily at $time)"
+    return 0
+  fi
+
+  run_user mkdir -p "$dir" "$agents" "$(dirname "$log")"
+  if ! cmp -s "$MACOS_BOOTSTRAP_ROOT/libexec/brew-update-check" "$script"; then
+    run_user cp "$MACOS_BOOTSTRAP_ROOT/libexec/brew-update-check" "$script"
+    run_user chmod 755 "$script"
+    changed=1
+  fi
+
+  tmp="$(mktemp "${TMPDIR:-/tmp}/mac-forge-plist.XXXXXX")"
+  brew_update_check_plist "$script" "$hour" "$minute" "$greedy" "$log" >"$tmp"
+  if ! cmp -s "$tmp" "$plist"; then
+    chmod 644 "$tmp"
+    run_user cp "$tmp" "$plist"
+    changed=1
+  fi
+  rm -f "$tmp"
+
+  if [ "$changed" -eq 0 ] && launchctl print "gui/$uid/$BREW_UPDATE_CHECK_LABEL" >/dev/null 2>&1; then
+    log_success "Homebrew update check already scheduled ($time)"
+  else
+    run_user launchctl bootout "gui/$uid/$BREW_UPDATE_CHECK_LABEL" >/dev/null 2>&1 || true
+    run_user launchctl bootstrap "gui/$uid" "$plist"
+    log_success "Homebrew update check scheduled daily at $time"
+    # Shown when the job is first installed or changed, not on every run.
+    log_reminder "Allow terminal-notifier in System Settings → Notifications, style Alerts, so update notices stay until clicked."
+    log_reminder "Allow TopOff in Privacy & Security → App Management so its upgrades replace apps in place."
+  fi
+}
+
 apply_homebrew_autoupdate
+apply_brew_update_check

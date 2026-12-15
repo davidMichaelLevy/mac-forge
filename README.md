@@ -9,7 +9,7 @@ The scripts are **idempotent**. You can re-run them after you change the Brewfil
 | Module | What it does |
 | --- | --- |
 | `prereqs` | Xcode Command Line Tools, Rosetta 2 on Apple Silicon |
-| `homebrew` | Installs Homebrew if missing, then `brew update`; schedules `brew upgrade` via `domt4/autoupdate` (not during the forge run). Scheduled cask upgrades need App Management for Homebrew's `ruby`; forge opens that pane and logs a task until it is allowed. |
+| `homebrew` | Installs Homebrew if missing, then `brew update`. Schedules a daily check (`HOMEBREW_UPDATE_CHECK`, 22:00) that runs `brew update` and `brew outdated` and posts a notification when updates exist; clicking it opens TopOff, which upgrades and asks for your password only when a cask needs it. Allow terminal-notifier's notifications (style Alerts) and TopOff in App Management. Unattended `brew upgrade` via `domt4/autoupdate` (`HOMEBREW_AUTOUPDATE`) is off by default: a background job cannot answer sudo, and its App Management grant has to go to Homebrew's ruby. |
 | `packages` | Installs everything in `config/Brewfile`, then exclusive cask sets (Docker Desktop or OrbStack). Reinstalls any cask Homebrew lists whose app is missing from `/Applications`. |
 | `docker` | Docker Desktop settings, if it is installed: turns off its own updater so Homebrew owns updates (`DOCKER_DESKTOP_AUTO_UPDATES`), and enables `/var/run/docker.sock` for tools that ignore Docker contexts (`DOCKER_DESKTOP_DEFAULT_SOCKET`). Quit Docker Desktop first; it rewrites its settings on quit. |
 | `chrome` | Enable Chrome Google sign-in and sync, limited to `CHROME_GOOGLE_ACCOUNT` (empty = `USER_EMAIL`) |

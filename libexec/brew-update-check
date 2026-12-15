@@ -1,0 +1,106 @@
+#!/bin/bash
+# brew-update-check — run by forge's LaunchAgent on a schedule.
+#
+# Refreshes Homebrew and counts outdated packages. Never upgrades anything:
+# when updates exist it posts one notification, and you upgrade from TopOff
+# (or `brew upgrade` in a terminal), where sudo can ask for a password only
+# when a cask needs it. With nothing outdated it removes any old notification.
+#
+#   brew-update-check            check and notify
+#   brew-update-check --dry-run  check and print, no notification
+#
+# Settings come from the environment (the LaunchAgent sets them):
+#   BREW_UPDATE_CHECK_GREEDY=true   also count self-updating casks
+#   BREW_UPDATE_CHECK_APP=<bundle>  app the notification opens (default TopOff)
+
+set -u
+
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+umask 077
+
+NOTIFY_GROUP=mac-forge.brew-update-check
+LOG_DIR="$HOME/Library/Logs/mac-forge"
+LOG_FILE="$LOG_DIR/brew-update-check.log"
+LOG_MAX_BYTES=262144
+APP_ID="${BREW_UPDATE_CHECK_APP:-com.topoff.TopOff}"
+DRY_RUN=false
+[ "${1:-}" = "--dry-run" ] && DRY_RUN=true
+
+mkdir -p "$LOG_DIR"
+if [ -f "$LOG_FILE" ] && [ "$(wc -c <"$LOG_FILE")" -gt "$LOG_MAX_BYTES" ]; then
+  mv -f "$LOG_FILE" "$LOG_FILE.1"
+fi
+
+log() {
+  printf '%s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" >>"$LOG_FILE"
+  if [ "$DRY_RUN" = true ]; then
+    printf '%s\n' "$*"
+  fi
+}
+
+find_bin() {
+  local name="$1" dir
+  for dir in /opt/homebrew/bin /usr/local/bin; do
+    if [ -x "$dir/$name" ]; then
+      printf '%s' "$dir/$name"
+      return 0
+    fi
+  done
+  return 1
+}
+
+if ! brew="$(find_bin brew)"; then
+  log "error: brew not found"
+  exit 1
+fi
+notifier="$(find_bin terminal-notifier || true)"
+
+if ! out="$("$brew" update --quiet 2>&1)"; then
+  # A failed refresh still leaves the last known metadata; keep going.
+  log "warning: brew update failed: $(printf '%s' "$out" | tail -n 1)"
+fi
+
+outdated_args=(outdated --quiet)
+case "${BREW_UPDATE_CHECK_GREEDY:-false}" in
+  1|true|yes|on) outdated_args+=(--greedy) ;;
+esac
+if ! outdated="$("$brew" "${outdated_args[@]}" 2>>"$LOG_FILE")"; then
+  log "error: brew outdated failed"
+  exit 1
+fi
+
+count="$(printf '%s\n' "$outdated" | grep -c .)"
+names="$(printf '%s\n' "$outdated" | grep . | tr '\n' ' ' | sed 's/ $//')"
+
+if [ "$count" -eq 0 ]; then
+  log "up to date"
+  if [ "$DRY_RUN" = false ] && [ -n "$notifier" ]; then
+    "$notifier" -remove "$NOTIFY_GROUP" >/dev/null 2>&1
+  fi
+  exit 0
+fi
+
+if [ "$count" -eq 1 ]; then
+  title="Homebrew: 1 update available"
+else
+  title="Homebrew: $count updates available"
+fi
+log "$title: $names"
+
+if [ "$DRY_RUN" = true ]; then
+  exit 0
+fi
+if [ -z "$notifier" ]; then
+  log "error: terminal-notifier not found; cannot notify"
+  exit 1
+fi
+
+# Clicking opens the upgrade app (TopOff); with it missing, the click opens
+# nothing more than the notification itself.
+"$notifier" \
+  -title "$title" \
+  -message "$names" \
+  -group "$NOTIFY_GROUP" \
+  -activate "$APP_ID" \
+  >/dev/null 2>&1 || log "error: terminal-notifier failed"
