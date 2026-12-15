@@ -308,6 +308,31 @@ apply_brew_update_check() {
     log_reminder "Allow terminal-notifier in System Settings → Notifications, style Alerts, so update notices stay until clicked."
     log_reminder "Allow TopOff in Privacy & Security → App Management so its upgrades replace apps in place."
   fi
+  check_update_notifications "$uid"
+}
+
+# Notification permission can only be granted by the user (or MDM), so forge
+# checks it: post a test notice, and if macOS refuses (terminal-notifier exits
+# 3), reset the permission so the next notice asks for it again.
+check_update_notifications() {
+  local uid="$1" notifier group="mac-forge.notify-test" rc=0
+  notifier="$(command -v terminal-notifier || true)"
+  [ -n "$notifier" ] || notifier="$(brew --prefix 2>/dev/null)/bin/terminal-notifier"
+  if [ ! -x "$notifier" ]; then
+    log_warn "terminal-notifier not installed; run the packages module"
+    return 0
+  fi
+  run_user "$notifier" -title "mac-forge" -message "Homebrew update notices are on." \
+    -group "$group" >/dev/null 2>&1 || rc=$?
+  if [ "$rc" -eq 0 ]; then
+    log_success "Update notifications allowed"
+    return 0
+  fi
+  log_warn "terminal-notifier cannot post notifications (exit $rc)"
+  run_user tccutil reset UserNotification fr.julienxx.oss.terminal-notifier >/dev/null 2>&1 || true
+  run_user "$notifier" -title "mac-forge" -message "Click Allow so Homebrew update notices can appear." \
+    -group "$group" >/dev/null 2>&1 || true
+  log_reminder "Click Allow on the terminal-notifier prompt, or turn it on in System Settings → Notifications → terminal-notifier (style Alerts). Then re-run: ./bootstrap.sh homebrew"
 }
 
 apply_homebrew_autoupdate
