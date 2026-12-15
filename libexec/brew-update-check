@@ -103,4 +103,10 @@ fi
   -message "$names" \
   -group "$NOTIFY_GROUP" \
   -activate "$APP_ID" \
-  >/dev/null 2>&1 || log "error: terminal-notifier failed"
+  >/dev/null 2>&1
+rc=$?
+if [ "$rc" -ne 0 ]; then
+  # 3: notifications are turned off for terminal-notifier.
+  log "error: terminal-notifier exited $rc (notifications off? see System Settings → Notifications → terminal-notifier)"
+  exit "$rc"
+fi
