@@ -13,6 +13,7 @@ scripts=(
   "$ROOT/lib/sync.sh"
   "$ROOT/lib/preinstalled.sh"
   "$ROOT/scripts/check.sh"
+  "$ROOT/libexec/brew-update-check"
 )
 
 for f in "$ROOT/modules/"*.sh; do

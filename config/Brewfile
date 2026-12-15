@@ -7,6 +7,7 @@
 # only these tokens, not the rest of each tap.
 tap "empiricapps/zenithal"
 tap "nikitabobko/tap"
+tap "ihazgithub/tap"
 
 # --- CLI: version control & GitHub ----------------------------------------
 brew "git"
@@ -36,6 +37,7 @@ brew "starship"
 brew "shellcheck"
 brew "shfmt"
 brew "defaultbrowser"  # set the default HTTP handler from the macos module
+brew "terminal-notifier"  # Homebrew update notices (homebrew module)
 
 # --- CLI: GNU replacements (macOS ships older BSD variants) ---------------
 brew "coreutils"
@@ -60,6 +62,7 @@ brew "mas"
 # --- apps -----------------------------------------------------------------
 cask "empiricapps/zenithal/tappie", trusted: true
 cask "nikitabobko/tap/aerospace", trusted: true  # i3-like tiling WM
+cask "ihazgithub/tap/topoff", trusted: true  # menu bar Homebrew upgrades
 cask "rectangle"
 cask "raycast"
 cask "crosspaste"

@@ -39,9 +39,15 @@ SYNC_MAC_FORGE=true
 
 # --- homebrew (used when MODULE_HOMEBREW_ENABLED=true) --------------------
 
-# LaunchAgent via domt4/autoupdate. forge does not upgrade during a run.
+# Daily check that notifies when updates exist; upgrade from TopOff, which
+# asks for a password only when a cask needs one.
+HOMEBREW_UPDATE_CHECK=true
+HOMEBREW_UPDATE_CHECK_TIME=22:00
+# HOMEBREW_UPDATE_CHECK_GREEDY=true
+
+# Unattended upgrades via domt4/autoupdate (off: casks that need sudo fail).
 # Interval is a duration (1d) or a daily clock time in 24-hour HH:MM (22:00 = 10pm).
-HOMEBREW_AUTOUPDATE=true
+HOMEBREW_AUTOUPDATE=false
 HOMEBREW_AUTOUPDATE_INTERVAL=22:00
 # HOMEBREW_AUTOUPDATE_GREEDY=true
 

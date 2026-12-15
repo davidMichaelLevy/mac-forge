@@ -47,14 +47,27 @@ INSTALL_ROSETTA=true
 
 # --- homebrew (used when MODULE_HOMEBREW_ENABLED=true) --------------------
 
-# true = LaunchAgent runs brew upgrade on a schedule. false = stop it.
-# empty = leave whatever is already configured.
+# Unattended upgrades (domt4/autoupdate). true = LaunchAgent runs brew upgrade
+# on a schedule. false = stop it. empty = leave whatever is configured.
+# Off by default: a background job cannot answer sudo, so casks that need a
+# password fail (and can leave an app deleted), and App Management has to be
+# re-granted to Homebrew's ruby after each ruby update.
 # forge itself still uses brew bundle --no-upgrade.
-HOMEBREW_AUTOUPDATE=true
+HOMEBREW_AUTOUPDATE=false
 # Duration (30m, 12h, 1d) or a daily clock time in 24-hour HH:MM (22:00 is 10pm).
 HOMEBREW_AUTOUPDATE_INTERVAL=22:00
 # true = also upgrade casks that update themselves (Chrome, Slack, …).
 HOMEBREW_AUTOUPDATE_GREEDY=false
+
+# Attended upgrades. true = a LaunchAgent runs brew update and brew outdated
+# daily and posts a notification when updates exist; clicking it opens TopOff,
+# which upgrades and asks for a password only when a cask needs one.
+# false = remove the job. empty = leave it.
+HOMEBREW_UPDATE_CHECK=true
+# Daily time, 24-hour HH:MM.
+HOMEBREW_UPDATE_CHECK_TIME=22:00
+# true = also count casks that update themselves (match TopOff's Greedy Mode).
+HOMEBREW_UPDATE_CHECK_GREEDY=false
 
 # --- packages (used when MODULE_PACKAGES_ENABLED=true) --------------------
 
