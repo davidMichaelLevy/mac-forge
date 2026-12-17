@@ -52,6 +52,7 @@ brew "fnm"          # fast Node version manager
 brew "uv"           # Python package/version manager
 brew "pyenv"        # Python version manager
 brew "pipenv"       # Python virtualenv + lockfile workflow
+brew "mise"         # per-project tool versions, for tools with no version manager of their own (such as Tectonic)
 brew "go"
 brew "cmake"
 brew "pkg-config"
