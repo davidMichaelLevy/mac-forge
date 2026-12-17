@@ -247,7 +247,7 @@ run_doctor() {
   eval_brew_shellenv
   eval_pyenv
 
-  for cmd in brew git gh nvim starship fnm uv pyenv pipenv meld rg fd fzf bat eza; do
+  for cmd in brew git gh nvim starship fnm uv pyenv pipenv mise meld rg fd fzf bat eza; do
     if command_exists "$cmd"; then
       ok="$(command -v "$cmd")"
       log_success "$(printf '%-11s %s' "$cmd" "$ok")"
