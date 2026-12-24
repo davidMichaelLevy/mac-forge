@@ -84,6 +84,9 @@ cask "steam"
 cask "stats"
 cask "keka"
 
+# --- VS Code extensions ---------------------------------------------------
+vscode "ltex-plus.vscode-ltex-plus"  # offline spelling and grammar checks for LaTeX and Markdown
+
 # --- terminal emulators ---------------------------------------------------
 cask "ghostty"
 cask "kitty"

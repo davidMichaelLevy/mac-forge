@@ -79,7 +79,7 @@ Open a **new terminal** when it finishes so PATH, zsh, and Starship pick up the 
 Nothing in the scripts is meant to be edited for day-to-day taste. Change these instead:
 
 1. **`config/config.sh`** — overlay on `config.defaults.sh` (identity including `USER_NAME` / `USER_EMAIL`, ComputerName, `MODULE_<name>_ENABLED` kill switches, Docker vs OrbStack, clock, scroll, browser, keep-apps, Python, Java, Chrome, Firefox, Git). Missing keys keep the default. Start from `config.example.sh` (copied if `config.sh` is missing). The merge is written to `config/effective.config` and then sourced as the runtime config.
-2. **`config/Brewfile`** — comment out casks you do not want; add taps, formulae, or `mas` App Store ids. Exclusive pairs (Docker vs OrbStack) are not listed here; they come from config.
+2. **`config/Brewfile`** — comment out casks you do not want; add taps, formulae, VS Code extensions (`vscode`), or `mas` App Store ids. Exclusive pairs (Docker vs OrbStack) are not listed here; they come from config.
 3. **`dotfiles/`** — zsh, Starship, and the global gitignore. Re-run forge to copy them into `~/.config/mac-forge/dotfiles`. `~/.zshrc` / `~/.zprofile` source that store; other names are symlinks. The checkout is not the live target.
 4. **`~/.zshrc.local`** — machine-only aliases and secrets. The managed zshrc sources it if present.
 
