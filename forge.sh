@@ -218,6 +218,42 @@ doctor_preinstalled() {
   done
 }
 
+# Names from `brew bundle check --verbose` lines such as
+# "→ Formula git needs to be installed or updated." Extra args go to brew.
+brewfile_unsatisfied() {
+  brew bundle check --verbose "$@" 2>&1 \
+    | sed -nE 's/^→ [^ ]+ (.+) needs to be .*/\1/p' \
+    | sort -u
+}
+
+# Warn about packages that are not installed; list available updates separately.
+doctor_brewfile() {
+  local file="$1"
+  local missing="" updates="" name
+
+  if brew bundle check --no-upgrade --file="$file" >/dev/null 2>&1; then
+    log_success "Brewfile     all listed packages installed"
+  else
+    missing="$(brewfile_unsatisfied --no-upgrade --file="$file" || true)"
+    if [ -z "$missing" ]; then
+      log_warn "Brewfile     check failed (run brew bundle check --verbose --file=$file)"
+      return 0
+    fi
+    log_warn "Brewfile     not installed (run ./bootstrap.sh packages):"
+    while IFS= read -r name; do
+      log_warn "  $name"
+    done <<<"$missing"
+  fi
+
+  # Without --no-upgrade, brew reports missing and outdated packages alike.
+  updates="$(brewfile_unsatisfied --file="$file" | grep -vxF -e "$missing" || true)"
+  [ -n "$updates" ] || return 0
+  log_info "Updates available (run ./bootstrap.sh packages to install):"
+  while IFS= read -r name; do
+    log_info "  $name"
+  done <<<"$updates"
+}
+
 run_doctor() {
   local ok missing java_home java_id local_python
 
@@ -344,11 +380,7 @@ run_doctor() {
 
   if is_macos && command_exists brew; then
     printf '\n    Brewfile\n'
-    if brew bundle check --file="$MACOS_BOOTSTRAP_ROOT/config/Brewfile" >/dev/null 2>&1; then
-      log_success "Brewfile     all listed packages present"
-    else
-      log_warn "Brewfile     some packages are missing (run ./bootstrap.sh packages)"
-    fi
+    doctor_brewfile "$MACOS_BOOTSTRAP_ROOT/config/Brewfile"
   fi
 
   printf '\n'
