@@ -187,15 +187,14 @@ MACOS_REMOVE_APPS+=(
 
 # --- python (used when MODULE_PYTHON_ENABLED=true) ------------------------
 
-# CPython to install with pyenv and set as `pyenv global`.
+# Default CPython, installed with uv and linked as `python` in ~/.local/bin.
 # Use "latest" (newest 3.x), a prefix like "3.13", or an exact "3.13.2".
-# Leave empty to skip installing a global Python.
-PYENV_PYTHON_VERSION="latest"
+# Leave empty to skip installing a default Python.
+PYTHON_DEFAULT_VERSION="latest"
 
-# Extra CPythons to install and leave available (pipenv, pyenv local, etc.).
-# Space-separated prefixes or exact versions. Not set as global.
-# Leave empty to install only the global version.
-PYENV_PYTHON_EXTRA_VERSIONS="3.9 3.10 3.11 3.12 3.13 3.14"
+# Extra CPythons to install up front. Space-separated prefixes or exact versions.
+# Usually empty: uv downloads whatever version a project needs on first use.
+PYTHON_EXTRA_VERSIONS=""
 
 # --- java (used when MODULE_JAVA_ENABLED=true) ----------------------------
 

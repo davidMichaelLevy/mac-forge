@@ -58,11 +58,6 @@ if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd --shell zsh)"
 fi
 
-if command -v pyenv >/dev/null 2>&1; then
-  export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
-  eval "$(pyenv init - zsh)"
-fi
-
 # Per-project tool versions from each repo's mise.toml, switched on cd.
 if command -v mise >/dev/null 2>&1; then
   eval "$(mise activate zsh)"
