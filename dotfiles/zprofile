@@ -1,5 +1,8 @@
 # Login zsh PATH setup. Copied to ~/.config/mac-forge/dotfiles/zprofile and sourced from ~/.zprofile.
 
+# Keep the first copy of each PATH entry and drop later duplicates.
+typeset -U path
+
 # Homebrew (Apple Silicon first, then Intel)
 if [[ -x /opt/homebrew/bin/brew ]]; then
   eval "$(/opt/homebrew/bin/brew shellenv)"
@@ -23,12 +26,13 @@ fi
 export LANG="${LANG:-en_US.UTF-8}"
 export LC_ALL="${LC_ALL:-en_US.UTF-8}"
 
-if command -v pyenv >/dev/null 2>&1; then
-  export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
-  eval "$(pyenv init --path)"
-fi
+# uv links python and Python CLI tools here; keep it ahead of Homebrew's python3.
+path=("$HOME/.local/bin" $path)
 
 export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
 if [[ -s "$SDKMAN_DIR/bin/sdkman-init.sh" ]]; then
+  # In a nested login shell, macOS path_helper moves inherited entries behind
+  # /usr/bin, and SDKMAN skips any already on PATH. Drop them so it re-adds them in front.
+  path=(${path:#$SDKMAN_DIR/candidates/*})
   source "$SDKMAN_DIR/bin/sdkman-init.sh"
 fi

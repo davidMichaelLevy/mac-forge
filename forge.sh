@@ -42,7 +42,7 @@ Modules (all of them, in order, if you omit the list):
   docker      Docker Desktop settings (auto-updates, /var/run/docker.sock)
   chrome      Google Chrome sign-in and sync for your Google account
   firefox     Firefox Account sign-in and Sync
-  python      Install CPython with pyenv (global plus extra versions)
+  python      Install CPython with uv (default plus optional extra versions)
   java        Install JDKs with SDKMAN (default plus extra versions)
   macos       Finder, Dock, keyboard, screenshots, and other defaults
   preinstalled Remove MACOS_REMOVE_APPS (uninstall, or Dock unpin if protected)
@@ -219,7 +219,7 @@ doctor_preinstalled() {
 }
 
 run_doctor() {
-  local ok missing java_home java_id
+  local ok missing java_home java_id local_python
 
   log_step "Doctor"
   printf '    OS:          %s %s\n' "$(uname -s)" "$(uname -m)"
@@ -245,9 +245,9 @@ run_doctor() {
   fi
 
   eval_brew_shellenv
-  eval_pyenv
+  eval_local_bin
 
-  for cmd in brew git gh nvim starship fnm uv pyenv pipenv mise meld rg fd fzf bat eza; do
+  for cmd in brew git gh nvim starship fnm uv mise meld rg fd fzf bat eza; do
     if command_exists "$cmd"; then
       ok="$(command -v "$cmd")"
       log_success "$(printf '%-11s %s' "$cmd" "$ok")"
@@ -257,19 +257,21 @@ run_doctor() {
   done
 
   printf '\n    Python\n'
-  if command_exists pyenv; then
-    log_success "$(printf '%-11s %s' "pyenv" "$(pyenv version-name 2>/dev/null || echo '(no global)')")"
-    if command_exists python; then
-      log_success "$(printf '%-11s %s' "python" "$(python --version 2>&1) $(command -v python)")"
+  if command_exists uv; then
+    local_python="$(uv python dir --bin)/python"
+    if [ ! -x "$local_python" ]; then
+      log_warn "$(printf '%-11s missing (run ./bootstrap.sh python)' "python")"
+    elif "$local_python" -c 'import ssl' >/dev/null 2>&1; then
+      log_success "$(printf '%-11s %s' "python" "$("$local_python" --version 2>&1) $local_python")"
     else
-      log_warn "$(printf '%-11s missing from shims (run ./bootstrap.sh python)' "python")"
+      log_warn "$(printf '%-11s %s cannot import ssl' "python" "$local_python")"
     fi
     while IFS= read -r ver; do
       [ -n "$ver" ] || continue
       log_success "$(printf '%-11s %s' "installed" "$ver")"
-    done < <(pyenv versions --bare 2>/dev/null || true)
+    done < <(uv python list --only-installed --managed-python 2>/dev/null | awk '{ print $1 }' | sort -u)
   else
-    log_warn "pyenv        missing"
+    log_warn "uv           missing"
   fi
 
   printf '\n    Java\n'

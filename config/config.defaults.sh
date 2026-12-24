@@ -130,8 +130,8 @@ MACOS_REMOVE_APPS=(
 
 # --- python (used when MODULE_PYTHON_ENABLED=true) ------------------------
 
-PYENV_PYTHON_VERSION="latest"
-PYENV_PYTHON_EXTRA_VERSIONS="3.9 3.10 3.11 3.12 3.13 3.14"
+PYTHON_DEFAULT_VERSION="latest"
+PYTHON_EXTRA_VERSIONS=""
 
 # --- java (used when MODULE_JAVA_ENABLED=true) ----------------------------
 

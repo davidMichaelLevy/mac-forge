@@ -49,9 +49,7 @@ brew "gnupg"
 
 # --- CLI: languages & build -----------------------------------------------
 brew "fnm"          # fast Node version manager
-brew "uv"           # Python package/version manager
-brew "pyenv"        # Python version manager
-brew "pipenv"       # Python virtualenv + lockfile workflow
+brew "uv"           # Python versions, virtualenvs, packages and lockfiles
 brew "mise"         # per-project tool versions, for tools with no version manager of their own (such as Tectonic)
 brew "go"
 brew "cmake"

@@ -14,7 +14,7 @@ The scripts are **idempotent**. You can re-run them after you change the Brewfil
 | `docker` | Docker Desktop settings, if it is installed: turns off its own updater so Homebrew owns updates (`DOCKER_DESKTOP_AUTO_UPDATES`), and enables `/var/run/docker.sock` for tools that ignore Docker contexts (`DOCKER_DESKTOP_DEFAULT_SOCKET`). Quit Docker Desktop first; it rewrites its settings on quit. |
 | `chrome` | Enable Chrome Google sign-in and sync, limited to `CHROME_GOOGLE_ACCOUNT` (empty = `USER_EMAIL`) |
 | `firefox` | Enable Firefox Sync for `FIREFOX_SYNC_ACCOUNT` (empty = `USER_EMAIL`) |
-| `python` | Installs CPython with pyenv (global + extra 3.x versions), upgrades pip |
+| `python` | Installs prebuilt CPython with uv (default `python`, plus optional extra versions) |
 | `java` | Installs JDKs with SDKMAN (default + extra versions, Amazon Corretto unless an identifier names another vendor) |
 | `macos` | Finder, Dock, keyboard, trackpad, screenshots, 24-hour clock, display sleep (10 min on battery, never on AC), Antarctica's Southern Lights screensaver, firewall, Safari develop menu, Firefox as default browser; ComputerName / HostName / LocalHostName |
 | `preinstalled` | Removes the Apple apps in `MACOS_REMOVE_APPS` (defaults include GarageBand, iMovie, Photos, Music, TV and others; `config.example.sh` lists every Apple app, commented out, for `+=` additions). Deletable apps are uninstalled; protected system apps get a best effort instead. Every listed app is unpinned from the Dock; GarageBand's sound libraries are deleted and Photos stops opening when a device connects. |

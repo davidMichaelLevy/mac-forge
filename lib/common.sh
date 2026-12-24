@@ -298,19 +298,12 @@ git_checkout_verbosity_flags() {
   esac
 }
 
-pip_verbosity_flags() {
+uv_verbosity_flags() {
   case "${VERBOSITY:-0}" in
     -2) printf '%s' '-qq' ;;
     -1) printf '%s' '-q' ;;
     1) printf '%s' '-v' ;;
-    2) printf '%s' '-vvv' ;;
-  esac
-}
-
-pyenv_install_verbosity_flags() {
-  case "${VERBOSITY:-0}" in
-    1) printf '%s' '--verbose' ;;
-    2) printf '%s %s' '--verbose' '--debug' ;;
+    2) printf '%s' '-vv' ;;
   esac
 }
 
@@ -689,7 +682,7 @@ macos_bootstrap_resolve_machine_names() {
 }
 
 # When invoked as `sudo ./bootstrap.sh`, keep privileges but use the caller's
-# HOME/USER so git, pyenv, and dotfiles do not land in /var/root.
+# HOME/USER so git, uv, and dotfiles do not land in /var/root.
 macos_bootstrap_adopt_sudo_identity() {
   local home
 
@@ -712,7 +705,7 @@ macos_bootstrap_adopt_sudo_identity() {
   log_info "sudo as ${SUDO_USER} (HOME=$HOME)"
 }
 
-# Homebrew/pyenv refuse euid 0. Run those tools as the login user under sudo.
+# Homebrew refuses euid 0, and uv would install for root. Run those tools as the login user under sudo.
 run_user() {
   if is_dry_run; then
     log_dim "[dry-run] $*"
@@ -819,14 +812,10 @@ run_brew() {
   run_user env "${env_args[@]}" brew "$@" "${flags[@]}"
 }
 
-# Ensure pyenv shims are on PATH for this process.
-eval_pyenv() {
-  export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
+# Put ~/.local/bin (where uv links python and tools) ahead of Homebrew for this process.
+eval_local_bin() {
   eval_brew_shellenv
-  if command_exists pyenv; then
-    eval "$(pyenv init --path)"
-    eval "$(pyenv init -)"
-  fi
+  export PATH="$HOME/.local/bin:$PATH"
 }
 
 # Put the SDKMAN default JDK on PATH. `sdk` itself is a shell function, so

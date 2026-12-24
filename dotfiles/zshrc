@@ -58,13 +58,12 @@ if command -v fnm >/dev/null 2>&1; then
   eval "$(fnm env --use-on-cd --shell zsh)"
 fi
 
-if command -v pyenv >/dev/null 2>&1; then
-  export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
-  eval "$(pyenv init - zsh)"
-fi
-
 # Per-project tool versions from each repo's mise.toml, switched on cd.
 if command -v mise >/dev/null 2>&1; then
+  # Nested shells inherit mise's saved PATH, which would rank fnm's node above a
+  # project's pinned one. Drop that state so mise starts from the current PATH.
+  unset __MISE_ORIG_PATH __MISE_DIFF __MISE_SESSION
+  path=(${path:#${MISE_DATA_DIR:-$HOME/.local/share/mise}/(installs|shims)*})
   eval "$(mise activate zsh)"
 fi
 
