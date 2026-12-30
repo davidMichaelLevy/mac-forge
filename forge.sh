@@ -37,6 +37,7 @@ Verbosity stacks like pip. No flag is today's output. Extra -q/-v cap.
 
 Modules (all of them, in order, if you omit the list):
   prereqs     Xcode Command Line Tools, Rosetta
+  dotfiles    Copy shell/editor config into $HOME; ~/.zshrc sources the store
   homebrew    Install Homebrew; daily update check that notifies (LaunchAgent)
   packages    Brewfile formulae, casks, and exclusive sets (Docker or OrbStack)
   docker      Docker Desktop settings (auto-updates, /var/run/docker.sock)
@@ -49,7 +50,6 @@ Modules (all of them, in order, if you omit the list):
   shell       Make sure zsh is the login shell
   git         user.name, user.email, sane defaults, Meld as diff/merge tool
   ssh         ed25519 key plus macOS keychain agent
-  dotfiles    Copy shell/editor config into $HOME; ~/.zshrc sources the store
 
 Edit config/config.sh and config/Brewfile before the first real run.
 Defaults come from config.defaults.sh; config.sh overrides them.
